@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Awi Blog API",
-    "description": "Versioned JSON API for authentication, profiles, articles, comments, and likes.",
+    "description": "JSON API for authentication, profiles, articles, comments, and likes.",
     "version": "1.0.0"
   },
   "servers": [
@@ -160,6 +160,41 @@
     }
   },
   "paths": {
+    "/": {
+      "get": {
+        "tags": ["Articles"],
+        "summary": "List all published articles",
+        "operationId": "listAllPublishedArticles",
+        "security": [{ "bearerAuth": [] }, {}],
+        "responses": {
+          "200": {
+            "description": "All published articles, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "data": {
+                      "type": "object",
+                      "required": ["articles"],
+                      "properties": {
+                        "articles": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Article" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
     "/health/live": {
       "get": {
         "tags": ["Operations"],

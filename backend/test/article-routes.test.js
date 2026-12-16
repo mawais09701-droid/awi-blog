@@ -254,6 +254,26 @@ test('article routes enforce visibility, author access, validation, and ownershi
   t.after(() => server.close());
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
+  for (let index = 0; index < 21; index += 1) {
+    addArticle({
+      id: `root-extra-${index}`,
+      title: `Root Extra ${index}`,
+      slug: `root-extra-${index}`,
+      published: true,
+      authorId: 'author-id',
+      createdAt: new Date(now + index + 2000),
+    });
+  }
+
+  const rootListing = await request(baseUrl, 'GET', '/');
+  assert.equal(rootListing.status, 200);
+  assert.equal(rootListing.body.data.articles.length, 23);
+  assert.equal(rootListing.body.data.articles.some((article) => article.slug === 'draft'), false);
+  assert.equal('pagination' in rootListing.body.data, false);
+  for (let index = 0; index < 21; index += 1) {
+    articles.delete(`root-extra-${index}`);
+  }
+
   const listing = await request(baseUrl, 'GET', '/api/v1/articles');
   assert.equal(listing.status, 200);
   assert.deepEqual(listing.body.data.articles.map((article) => article.slug), [

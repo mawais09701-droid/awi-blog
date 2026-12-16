@@ -86,6 +86,16 @@ async function listPublished(userId, pagination = {}) {
   };
 }
 
+async function listAllPublished(userId) {
+  const articles = await prisma.article.findMany({
+    where: { published: true },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: articleReadSelect(userId),
+  });
+
+  return articles.map(formatPublishedArticle);
+}
+
 async function getBySlug(slug, user) {
   const article = await prisma.article.findUnique({
     where: { slug },
@@ -185,4 +195,4 @@ async function remove(id, authorId) {
   }
 }
 
-module.exports = { listPublished, getBySlug, create, update, remove };
+module.exports = { listPublished, listAllPublished, getBySlug, create, update, remove };

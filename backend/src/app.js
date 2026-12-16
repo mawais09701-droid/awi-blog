@@ -8,6 +8,9 @@ const securityHeaders = require('./middleware/securityHeaders');
 const cors = require('./middleware/cors');
 const requestLogger = require('./middleware/requestLogger');
 const healthRoutes = require('./routes/healthRoutes');
+const authenticateToken = require('./middleware/authenticateToken');
+const articleController = require('./controllers/articleController');
+const createRateLimiter = require('./middleware/rateLimiter');
 
 const app = express();
 
@@ -25,6 +28,17 @@ app.use('/health', healthRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/articles', articleRoutes);
+app.get(
+  '/',
+  authenticateToken.optional,
+  createRateLimiter({
+    windowMs: config.rateLimitPublicWindowMs,
+    max: config.rateLimitPublicMax,
+    enabled: config.rateLimitEnabled,
+    message: 'Too many public API requests. Please try again later.',
+  }),
+  articleController.listAll,
+);
 
 app.use((req, res) => {
   res.status(404).json({

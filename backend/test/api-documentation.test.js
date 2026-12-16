@@ -12,6 +12,7 @@ test('OpenAPI document covers every implemented route and expected validation fi
   assert.equal(spec.components.securitySchemes.bearerAuth.scheme, 'bearer');
 
   const expectedPaths = [
+    '/',
     '/api/v1/auth/register',
     '/api/v1/auth/login',
     '/api/v1/users/me',
@@ -28,6 +29,7 @@ test('OpenAPI document covers every implemented route and expected validation fi
     assert.ok(spec.paths[routePath], `Missing documented path: ${routePath}`);
   }
 
+  assert.deepEqual(Object.keys(spec.paths['/']), ['get']);
   assert.deepEqual(Object.keys(spec.paths['/api/v1/auth/register']), ['post']);
   assert.deepEqual(Object.keys(spec.paths['/api/v1/auth/login']), ['post']);
   assert.deepEqual(Object.keys(spec.paths['/api/v1/users/me']).sort(), ['get', 'patch']);

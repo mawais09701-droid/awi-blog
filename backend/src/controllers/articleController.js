@@ -13,6 +13,11 @@ async function list(req, res) {
   res.status(200).json({ success: true, data: result });
 }
 
+async function listAll(req, res) {
+  const articles = await articleService.listAllPublished(req.user?.id);
+  res.status(200).json({ success: true, data: { articles } });
+}
+
 async function getBySlug(req, res) {
   const article = await articleService.getBySlug(req.params.slug, req.user);
   res.status(200).json({ success: true, data: { article } });
@@ -33,4 +38,4 @@ async function remove(req, res) {
   res.status(200).json({ success: true, data: { message: 'Article deleted.' } });
 }
 
-module.exports = { list, getBySlug, create, update, remove };
+module.exports = { list, listAll, getBySlug, create, update, remove };
